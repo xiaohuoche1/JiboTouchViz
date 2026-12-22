@@ -8,6 +8,7 @@
 
 #import "JiboTouchVizPrefs/NSBundle+JiboTouchVizPrefs.h"
 #import "JiboTouchVizPrefs/TVZUserDefaults.h"
+#import "JTVConflictGuard.h"
 #import "JiboTouchViz-Swift.h"
 
 @protocol SBReachabilityObserver <NSObject>
@@ -28,12 +29,12 @@
 @end
 
 @interface RPBroadcastController : NSObject
-@property (nonatomic, copy) NSString *tvz_inBroadcastingExtensionIdentifier;
+@property (nonatomic, copy) NSString *jtv_inBroadcastingExtensionIdentifier;
 @property (getter=isBroadcasting, nonatomic, readonly) BOOL broadcasting;
 @end
 
 @interface RPScreenRecorder : NSObject
-@property (nonatomic, copy) NSString *tvz_inBroadcastingExtensionIdentifier;
+@property (nonatomic, copy) NSString *jtv_inBroadcastingExtensionIdentifier;
 @property (nonatomic, retain) RPBroadcastController *activeBroadcastController;
 @property (assign, nonatomic) BOOL broadcasting;
 + (instancetype)sharedRecorder;
@@ -293,8 +294,8 @@ __attribute__((visibility("hidden")))
 @end
 
 @interface UIWindowScene (JiboTouchViz)
-- (void)touchviz_reload;
-- (void)touchviz_setup;
+- (void)jtv_reload;
+- (void)jtv_setup;
 @end
 
 %group TVZSpringBoard
@@ -337,11 +338,11 @@ static NSString *BlockSig(id blockObj)
 
 %hook RPScreenRecorder
 
-%property (nonatomic, copy) NSString *tvz_inBroadcastingExtensionIdentifier;
+%property (nonatomic, copy) NSString *jtv_inBroadcastingExtensionIdentifier;
 
 - (void)setupSystemBroadcastWithExtension:(NSString *)arg1 handler:(id)arg2 {
     %orig;
-    self.tvz_inBroadcastingExtensionIdentifier = arg1;
+    self.jtv_inBroadcastingExtensionIdentifier = arg1;
     HBLogDebug(@"setupSystemBroadcastWithExtension: %@", arg1);
 }
 
@@ -353,8 +354,8 @@ static NSString *BlockSig(id blockObj)
     }
     void (^handler)(NSError *) = ^(NSError *error) {
       _gIsBroadcasting = (!error 
-        && self.tvz_inBroadcastingExtensionIdentifier != nil 
-        && [[TVZUserDefaults longScreenshotterKeys] containsObject:self.tvz_inBroadcastingExtensionIdentifier]
+        && self.jtv_inBroadcastingExtensionIdentifier != nil 
+        && [[TVZUserDefaults longScreenshotterKeys] containsObject:self.jtv_inBroadcastingExtensionIdentifier]
       );
       ReloadStats();
       if (arg1) {
@@ -368,11 +369,11 @@ static NSString *BlockSig(id blockObj)
 
 %hook RPBroadcastController
 
-%property (nonatomic, copy) NSString *tvz_inBroadcastingExtensionIdentifier;
+%property (nonatomic, copy) NSString *jtv_inBroadcastingExtensionIdentifier;
 
 - (instancetype)initWithExtensionBundleID:(NSString *)arg1 broadcastURL:(id)arg2 {
     RPBroadcastController *result = %orig;
-    self.tvz_inBroadcastingExtensionIdentifier = arg1;
+    self.jtv_inBroadcastingExtensionIdentifier = arg1;
     HBLogDebug(@"initWithExtensionBundleID: %@", arg1);
     return result;
 }
@@ -385,8 +386,8 @@ static NSString *BlockSig(id blockObj)
     }
     void (^handler)(NSError *) = ^(NSError *error) {
       _gIsBroadcasting = (!error 
-        && self.tvz_inBroadcastingExtensionIdentifier != nil 
-        && [[TVZUserDefaults longScreenshotterKeys] containsObject:self.tvz_inBroadcastingExtensionIdentifier]
+        && self.jtv_inBroadcastingExtensionIdentifier != nil 
+        && [[TVZUserDefaults longScreenshotterKeys] containsObject:self.jtv_inBroadcastingExtensionIdentifier]
       );
       ReloadStats();
       if (arg1) {
@@ -408,12 +409,12 @@ static NSString *BlockSig(id blockObj)
     }
 
     dispatch_async(dispatch_get_main_queue(), ^{
-      [self touchviz_reload];
+      [self jtv_reload];
     });
 }
 
 %new
-- (void)touchviz_reload {
+- (void)jtv_reload {
     if (_gWindowScene != self) {
         // SpringBoard also owns the Dynamic Island scenes, and their windows become visible too.
         // Touches are drawn in one scene only: SpringBoard's own, once it has shown a window.
@@ -432,14 +433,14 @@ static NSString *BlockSig(id blockObj)
 
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-      [self touchviz_setup];
+      [self jtv_setup];
     });
 }
 
 %new
-- (void)touchviz_setup {
+- (void)jtv_setup {
     [NSNotificationCenter.defaultCenter addObserver:self
-                                           selector:@selector(touchviz_screenCapturedDidChange:)
+                                           selector:@selector(jtv_screenCapturedDidChange:)
                                                name:UIScreenCapturedDidChangeNotification
                                              object:nil];
 
@@ -454,7 +455,7 @@ static NSString *BlockSig(id blockObj)
 }
 
 %new
-- (void)touchviz_screenCapturedDidChange:(NSNotification *)notification {
+- (void)jtv_screenCapturedDidChange:(NSNotification *)notification {
     ReloadStats();
 }
 
@@ -498,10 +499,16 @@ static NSString *BlockSig(id blockObj)
 %ctor {
     NSString *bid = [NSBundle.mainBundle bundleIdentifier];
     BOOL isSpringBoard = [bid isEqualToString:@"com.apple.springboard"];
-    if (isSpringBoard) {
-        %init(TVZSpringBoard);
-        if (IsRealHomeButtonDevice()) {
-            %init(TVZLegacyHomeButtonTouchStream);
-        }
+    if (!isSpringBoard) {
+        return;
+    }
+    if (JTVOriginalTouchVizLoaded()) {
+        // 与原版 Touch-Viz 同装会让两者的 sendEvent 交换互相成环，直接停用本插件。
+        HBLogError(@"[季伯触影] 检测到原版 Touch-Viz.dylib 同时注入，为避免 SpringBoard 崩溃已自动停用。");
+        return;
+    }
+    %init(TVZSpringBoard);
+    if (IsRealHomeButtonDevice()) {
+        %init(TVZLegacyHomeButtonTouchStream);
     }
 }

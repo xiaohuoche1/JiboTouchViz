@@ -5,7 +5,7 @@
 - 包名：`com.jiboteng.touchviz`
 - 显示名 / 设置项名称：季伯触影
 - 作者 / 维护者：winaviation-tweaks—季伯腾
-- 版本：4.3.1（基于 [Touch-Viz](https://github.com/Lessica/Touch-Viz) 4.3 二次开发）
+- 版本：4.3.2（基于 [Touch-Viz](https://github.com/Lessica/Touch-Viz) 4.3 二次开发）
 - 适配：iOS 15.0–17.3.1，rootless（无根）与 roothide（隐根）双引擎
 
 ## 这次改了什么
@@ -23,6 +23,13 @@
 
 触摸渲染逻辑（SpringBoard 注入、LNTouchVisualizer 绘制、控制中心开关、录屏联动）与原版一致，只做了品牌与界面层改造。
 
+## 与原版共存的注意
+
+原版 Touch-Viz 与本插件都会 `method_exchangeImplementations` 交换 `-[UIWindow sendEvent:]`，**两者同时安装会让交换后的实现互相指向自己，造成 `__jtv_vis_sendEvent:` 无限自调用、SpringBoard 栈溢出反复注销**。
+
+- 本包已声明 `Conflicts: com.82flex.touchvis`，包管理器会在安装时先卸载原版；
+- dylib 加载阶段还会检测原版是否注入，命中则整体停用并打日志，避免手动强装后崩溃。
+
 ## 设置页
 
 - 顶部品牌卡：显示版本、启用状态与特效状态
@@ -37,8 +44,8 @@
 出包统一走 GitHub Actions（`.github/workflows/build.yml`），矩阵编译 rootless / roothide 两个引擎，产物：
 
 ```
-JiboTouchViz-4.3.1-test-rootless.deb
-JiboTouchViz-4.3.1-test-roothide.deb
+JiboTouchViz-4.3.2-test-rootless.deb
+JiboTouchViz-4.3.2-test-roothide.deb
 ```
 
 工作流步骤：Xcode 16.4 → roothide/theos（固定 commit）→ iPhoneOS16.5 SDK → `make package FINALPACKAGE=1` → 重命名并上传 artifact + SHA256SUMS。

@@ -1,4 +1,4 @@
-export PACKAGE_VERSION := 4.3.1
+export PACKAGE_VERSION := 4.3.2
 
 ifeq ($(THEOS_DEVICE_SIMULATOR),1)
 ARCHS := arm64 x86_64
@@ -28,6 +28,7 @@ JiboTouchViz_FILES += $(wildcard JiboTouchVizPrefs/*.mm)
 JiboTouchViz_FILES += $(wildcard TVZQuickPath/*.swift)
 JiboTouchViz_FILES += $(wildcard LNTouchVisualizer/Private/*.m)
 JiboTouchViz_FILES += JiboTouchViz.xm
+JiboTouchViz_FILES += JTVConflictGuard.m
 
 ifeq ($(THEOS_DEVICE_SIMULATOR),1)
 JiboTouchViz_FILES += libroot/dyn.c

@@ -11,6 +11,7 @@
 #import <objc/runtime.h>
 
 #import "JiboTouchViz-Swift.h"
+#import "JTVConflictGuard.h"
 
 static const void *LNTouchVisualizerWindowKey = &LNTouchVisualizerWindowKey;
 
@@ -62,15 +63,22 @@ __attribute__((visibility("hidden")))
 @implementation UIWindow (TouchVisualizerForwarding)
 
 + (void)load {
+    // 原版 Touch-Viz 也交换 -[UIWindow sendEvent:]，同时加载会让交换后的实现互相指向自己，
+    // 触发 __jtv_vis_sendEvent: 无限自调用、SpringBoard 栈溢出。检测到原版就直接不交换。
+    if (JTVOriginalTouchVizLoaded()) {
+        return;
+    }
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
       Method m1 = class_getInstanceMethod(self, @selector(sendEvent:));
-      Method m2 = class_getInstanceMethod(self, @selector(__ln_vis_sendEvent:));
-      method_exchangeImplementations(m1, m2);
+      Method m2 = class_getInstanceMethod(self, @selector(__jtv_vis_sendEvent:));
+      if (m1 && m2) {
+          method_exchangeImplementations(m1, m2);
+      }
     });
 }
 
-- (void)__ln_vis_sendEvent:(UIEvent *)event {
+- (void)__jtv_vis_sendEvent:(UIEvent *)event {
     if ([self isKindOfClass:[_LNSceneTouchVisualizerWindow class]]) {
         return;
     }
@@ -79,7 +87,7 @@ __attribute__((visibility("hidden")))
         [self.windowScene.touchVisualizerWindow sendEvent:event];
     }
 
-    [self __ln_vis_sendEvent:event];
+    [self __jtv_vis_sendEvent:event];
 }
 
 @end
