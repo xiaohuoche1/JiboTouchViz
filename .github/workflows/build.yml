@@ -15,11 +15,15 @@ concurrency:
 jobs:
   build:
     name: Build ${{ matrix.scheme }}
-    runs-on: macos-15
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        scheme: [rootless, roothide]
+        include:
+          - scheme: rootless
+            os: macos-14
+          - scheme: roothide
+            os: macos-15
 
     steps:
       - name: Select Xcode
