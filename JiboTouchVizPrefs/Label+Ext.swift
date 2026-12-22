@@ -16,7 +16,7 @@ struct LabelWithImageIcon: View {
         }, icon: {
             Image(systemName: self.systemImage)
                 .renderingMode(.template)
-                .foregroundColor(TVZBrand.pink)
+                .foregroundColor(TVZBrand.aqua)
         } )
     }
 }
@@ -49,7 +49,7 @@ struct LabelWithSubtitle: View {
             vStack.padding(.vertical, 4)
         } icon: {
             Image(systemName: systemImage)
-                .foregroundColor(TVZBrand.pink)
+                .foregroundColor(TVZBrand.aqua)
         }
     }
 }

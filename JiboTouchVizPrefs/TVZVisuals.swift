@@ -3,18 +3,24 @@ import SwiftUI
 // MARK: - 品牌色
 
 enum TVZBrand {
-    static let pink = Color(red: 255.0 / 255.0, green: 59.0 / 255.0, blue: 107.0 / 255.0)
-    static let violet = Color(red: 123.0 / 255.0, green: 89.0 / 255.0, blue: 255.0 / 255.0)
-    static let amber = Color(red: 255.0 / 255.0, green: 148.0 / 255.0, blue: 64.0 / 255.0)
+    /// 极光青：主强调色
+    static let aqua = Color(red: 0.0 / 255.0, green: 209.0 / 255.0, blue: 255.0 / 255.0)
+    /// 荧光翠：渐变收尾色
+    static let teal = Color(red: 23.0 / 255.0, green: 230.0 / 255.0, blue: 168.0 / 255.0)
+    /// 暖金沙：点缀色
+    static let gold = Color(red: 255.0 / 255.0, green: 193.0 / 255.0, blue: 92.0 / 255.0)
+    /// 深墨底：品牌卡背景
+    static let ink = Color(red: 7.0 / 255.0, green: 16.0 / 255.0, blue: 24.0 / 255.0)
+    static let inkLift = Color(red: 14.0 / 255.0, green: 34.0 / 255.0, blue: 51.0 / 255.0)
 
     static let gradient = LinearGradient(
-        colors: [pink, violet],
+        colors: [aqua, teal],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
 
     static let softGradient = LinearGradient(
-        colors: [pink.opacity(0.16), violet.opacity(0.10)],
+        colors: [aqua.opacity(0.18), teal.opacity(0.10)],
         startPoint: .topLeading,
         endPoint: .bottomTrailing
     )
@@ -39,7 +45,7 @@ struct TVZSectionHeader: View {
                 .font(.system(size: 13, weight: .semibold))
                 .textCase(nil)
         }
-        .foregroundColor(TVZBrand.pink)
+        .foregroundColor(TVZBrand.aqua)
     }
 }
 

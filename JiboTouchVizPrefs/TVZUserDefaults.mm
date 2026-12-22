@@ -24,8 +24,8 @@ static NSString *const kDefaultsSuiteName = @"com.jiboteng.touchviz";
         @"isEnabled" : @NO,
         @"isRecordingOnly" : @NO,
 
-        @"fillColorString" : @"235,59,90,0.5",
-        @"borderColorString" : @"235,59,90",
+        @"fillColorString" : @"0,209,255,0.5",
+        @"borderColorString" : @"0,209,255",
 
         @"alpha" : @0.5,
         @"fillSize" : @40.0,
@@ -35,12 +35,12 @@ static NSString *const kDefaultsSuiteName = @"com.jiboteng.touchviz";
         @"liftScale" : @2.0,
 
         @"useQuickPathEffect" : @NO,
-        @"quickPathFillColorString" : @"235,59,90,0.5",
+        @"quickPathFillColorString" : @"0,209,255,0.5",
 
         @"useMorphEffect" : @NO,
         @"useTrackingEffect" : @YES,
-        @"trackingFillColorString" : @"235,59,90,0.2",
-        @"trackingBorderColorString" : @"235,59,90,0.4",
+        @"trackingFillColorString" : @"0,209,255,0.2",
+        @"trackingBorderColorString" : @"0,209,255,0.4",
 
         @"useImageEffect" : @NO,
         @"imageShouldAutoRotate" : @NO,

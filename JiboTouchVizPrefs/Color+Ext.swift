@@ -1,6 +1,6 @@
 import SwiftUI
 
-let TVZ_UICOLOR = UIColor(red: 255.0 / 255, green: 59.0 / 255, blue: 107.0 / 255, alpha: 1.0)
+let TVZ_UICOLOR = UIColor(red: 0.0 / 255, green: 209.0 / 255, blue: 255.0 / 255, alpha: 1.0)
 let TVZ_COLOR = Color(TVZ_UICOLOR)
 
 extension Color {

@@ -152,7 +152,8 @@ struct TVZRootView: View {
         .foregroundColor(.white)
         .padding(.horizontal, 9)
         .padding(.vertical, 5)
-        .background(Capsule(style: .continuous).fill(Color.white.opacity(0.20)))
+        .background(Capsule(style: .continuous).fill(TVZBrand.aqua.opacity(0.16)))
+        .overlay(Capsule(style: .continuous).stroke(TVZBrand.aqua.opacity(0.35), lineWidth: 0.8))
     }
 
     var header: some View {
@@ -161,11 +162,12 @@ struct TVZRootView: View {
                 HStack(spacing: 12) {
                     ZStack {
                         RoundedRectangle(cornerRadius: 13, style: .continuous)
-                            .fill(Color.white.opacity(0.18))
+                            .fill(TVZBrand.gradient)
                             .frame(width: 44, height: 44)
+                            .shadow(color: TVZBrand.aqua.opacity(0.55), radius: 10, x: 0, y: 4)
                         Image(systemName: "hand.tap.fill")
                             .font(.system(size: 19, weight: .bold))
-                            .foregroundColor(.white)
+                            .foregroundColor(TVZBrand.ink)
                     }
 
                     VStack(alignment: .leading, spacing: 3) {
@@ -198,25 +200,44 @@ struct TVZRootView: View {
                         .foregroundColor(.white.opacity(0.78))
                     Text("基于 Touch-Viz 4.3 二次开发")
                         .font(.system(size: 10, weight: .regular))
-                        .foregroundColor(.white.opacity(0.62))
+                        .foregroundColor(.white.opacity(0.55))
                 }
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(
                 ZStack {
-                    TVZBrand.gradient
+                    LinearGradient(
+                        colors: [TVZBrand.ink, TVZBrand.inkLift],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
                     Circle()
-                        .fill(Color.white.opacity(0.10))
-                        .frame(width: 190, height: 190)
-                        .offset(x: 130, y: -80)
+                        .fill(TVZBrand.aqua.opacity(0.30))
+                        .frame(width: 210, height: 210)
+                        .blur(radius: 46)
+                        .offset(x: 132, y: -86)
                     Circle()
-                        .stroke(Color.white.opacity(0.16), lineWidth: 1)
-                        .frame(width: 140, height: 140)
-                        .offset(x: 96, y: 76)
+                        .fill(TVZBrand.teal.opacity(0.26))
+                        .frame(width: 180, height: 180)
+                        .blur(radius: 42)
+                        .offset(x: 74, y: 88)
+                    Circle()
+                        .stroke(TVZBrand.teal.opacity(0.35), lineWidth: 1)
+                        .frame(width: 148, height: 148)
+                        .offset(x: 96, y: 70)
+                    Circle()
+                        .stroke(TVZBrand.aqua.opacity(0.22), lineWidth: 1)
+                        .frame(width: 196, height: 196)
+                        .offset(x: 150, y: -74)
                 }
             )
             .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(TVZBrand.aqua.opacity(0.28), lineWidth: 1)
+            )
+            .shadow(color: TVZBrand.ink.opacity(0.35), radius: 14, x: 0, y: 6)
             .listRowInsets(EdgeInsets(top: 10, leading: 16, bottom: 6, trailing: 16))
             .listRowBackground(Color.clear)
             .listRowSeparator(.hidden)
@@ -243,7 +264,7 @@ struct TVZRootView: View {
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(TVZBrand.pink.opacity(0.18), lineWidth: 1)
+                    .stroke(TVZBrand.aqua.opacity(0.26), lineWidth: 1)
             )
             .listRowInsets(EdgeInsets(top: 4, leading: 16, bottom: 4, trailing: 16))
             .listRowBackground(Color.clear)
@@ -262,7 +283,7 @@ struct TVZRootView: View {
             Toggle(isOn: $isEnabled) {
                 LabelWithImageIcon("启用季伯触影", systemImage: "power")
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
 
             Toggle(isOn: $isRecordingOnly) {
                 LabelWithSubtitle(
@@ -271,7 +292,7 @@ struct TVZRootView: View {
                     systemImage: "dot.circle.and.hand.point.up.left.fill"
                 )
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
         } header: {
             TVZSectionHeader("通用", systemImage: "power")
         } footer: {
@@ -313,18 +334,18 @@ struct TVZRootView: View {
                 value.wrappedValue = max(range.lowerBound, value.wrappedValue - step)
             } label: {
                 Image(systemName: "minus.circle")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
             .buttonStyle(PlainButtonStyle())
 
             Slider(value: value, in: range, step: step)
-                .tint(TVZBrand.pink)
+                .tint(TVZBrand.aqua)
 
             Button {
                 value.wrappedValue = min(range.upperBound, value.wrappedValue + step)
             } label: {
                 Image(systemName: "plus.circle")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
             .buttonStyle(PlainButtonStyle())
         }
@@ -336,7 +357,7 @@ struct TVZRootView: View {
             Spacer()
             Text(value)
                 .font(.footnote.monospacedDigit())
-                .foregroundColor(TVZBrand.pink)
+                .foregroundColor(TVZBrand.aqua)
                 .textCase(nil)
         }
     }
@@ -396,22 +417,22 @@ struct TVZRootView: View {
             Toggle(isOn: $useTrackingEffect) {
                 LabelWithImageIcon("跟踪特效", systemImage: "circle.hexagonpath")
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
 
             Toggle(isOn: $useQuickPathEffect) {
                 LabelWithImageIcon("笔刷特效", systemImage: "scribble.variable")
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
 
             Toggle(isOn: $useMorphEffect) {
                 LabelWithImageIcon("变形特效", systemImage: "lasso")
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
 
             Toggle(isOn: $useImageEffect) {
                 LabelWithImageIcon("图片特效", systemImage: "photo.on.rectangle.angled")
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
         } header: {
             TVZSectionHeader("触摸特效", systemImage: "sparkles")
         } footer: {
@@ -437,7 +458,7 @@ struct TVZRootView: View {
                 feedbackGenerator.notificationOccurred(.success)
             } label: {
                 Label("使用建议颜色", systemImage: "doc.on.doc")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
         } header: {
             TVZSectionHeader("笔刷特效", systemImage: "scribble.variable")
@@ -468,7 +489,7 @@ struct TVZRootView: View {
                 feedbackGenerator.notificationOccurred(.success)
             } label: {
                 Label("使用建议颜色", systemImage: "doc.on.doc")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
         } header: {
             TVZSectionHeader("跟踪特效", systemImage: "circle.hexagonpath")
@@ -486,7 +507,7 @@ struct TVZRootView: View {
                     systemImage: "arrow.triangle.2.circlepath"
                 )
             }
-            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.pink))
+            .toggleStyle(SwitchToggleStyle(tint: TVZBrand.aqua))
 
             Button {
                 fillColor = .clear
@@ -496,7 +517,7 @@ struct TVZRootView: View {
                 feedbackGenerator.notificationOccurred(.success)
             } label: {
                 Label("使用透明颜色", systemImage: "circle.dashed")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
         } header: {
             TVZSectionHeader("图片特效", systemImage: "photo.on.rectangle.angled")
@@ -538,14 +559,14 @@ struct TVZRootView: View {
                 isPresentingEmojiPicker.toggle()
             } label: {
                 Label("选择 Emoji", systemImage: "face.smiling")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
 
             Button {
                 isPresentingFillImagePicker.toggle()
             } label: {
                 Label("选择图片", systemImage: "doc.badge.plus")
-                    .foregroundColor(TVZBrand.pink)
+                    .foregroundColor(TVZBrand.aqua)
             }
         } header: {
             TVZSectionHeader("自定义图片", systemImage: "photo.fill")
@@ -635,7 +656,7 @@ struct TVZRootView: View {
 
             resetSection
         }
-        .tint(TVZBrand.pink)
+        .tint(TVZBrand.aqua)
         .transition(.opacity)
         .listStyle(.insetGrouped)
         .animation(.easeIn, value: useQuickPathEffect)
