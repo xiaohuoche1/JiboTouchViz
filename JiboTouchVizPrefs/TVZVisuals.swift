@@ -51,11 +51,11 @@ struct TVZTouchDotPreview: View {
     var fillSize: Double
     var borderWidth: Double
     var cornerRadius: Double
-    var opacity: Double
+    var overallOpacity: Double
     var fillImage: UIImage?
 
-    @State private var pulsing = false
-    @State private var pressed = false
+    @State var pulsing = false
+    @State var pressed = false
 
     private var dotSize: CGFloat { CGFloat(max(8.0, fillSize)) }
     private var clampedRadius: CGFloat { CGFloat(min(max(0.0, cornerRadius), fillSize / 2.0)) }
@@ -101,7 +101,7 @@ struct TVZTouchDotPreview: View {
                     .frame(width: dotSize, height: dotSize)
             }
         }
-        .opacity(min(max(opacity, 0.0), 1.0))
+        .opacity(min(max(overallOpacity, 0.0), 1.0))
         .shadow(color: borderColor.opacity(0.35), radius: 8, x: 0, y: 4)
     }
 }

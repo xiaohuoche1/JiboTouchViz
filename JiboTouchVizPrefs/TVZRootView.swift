@@ -233,7 +233,7 @@ struct TVZRootView: View {
                 fillSize: fillSize,
                 borderWidth: borderWidth,
                 cornerRadius: cornerRadius,
-                opacity: alpha,
+                overallOpacity: alpha,
                 fillImage: (useImageEffect && hasFillImage) ? fillImage : nil
             )
             .frame(height: 132)
