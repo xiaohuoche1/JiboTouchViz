@@ -10,20 +10,12 @@ permissions:
 
 concurrency:
   group: jibo-touch-viz-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   build:
-    name: Build ${{ matrix.scheme }}
-    runs-on: ${{ matrix.os }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - scheme: rootless
-            os: macos-14
-          - scheme: roothide
-            os: macos-15
+    name: Build both schemes
+    runs-on: macos-15
 
     steps:
       - name: Select Xcode
@@ -65,34 +57,42 @@ jobs:
           tar -xJf /tmp/iPhoneOS16.5.sdk.tar.xz -C "$THEOS/sdks"
           ls "$THEOS/sdks"
 
-      - name: Build package
+      - name: Build both packages
         shell: bash
         run: |
           set -euo pipefail
           export THEOS="$GITHUB_WORKSPACE/theos-roothide"
-          export THEOS_PACKAGE_SCHEME='${{ matrix.scheme }}'
-          export THEOS_PACKAGE_DEBUG=0
-          export FINALPACKAGE=1
-          make clean
-          make package THEOS_PACKAGE_SCHEME="$THEOS_PACKAGE_SCHEME" THEOS_PACKAGE_DEBUG="$THEOS_PACKAGE_DEBUG" FINALPACKAGE="$FINALPACKAGE"
+          VERSION="$(awk '/^Version:/{print $2; exit}' control)"
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          for SCHEME in rootless roothide; do
+            echo "===== building $SCHEME ====="
+            make clean >/dev/null 2>&1 || true
+            rm -rf packages
+            make package \
+              THEOS_PACKAGE_SCHEME="$SCHEME" \
+              THEOS_PACKAGE_DEBUG=0 \
+              FINALPACKAGE=1
+            SRC="$(find packages -maxdepth 1 -type f -name '*.deb' | head -n 1)"
+            test -n "$SRC"
+            mkdir -p "dist/$SCHEME"
+            cp "$SRC" "dist/$SCHEME/JiboTouchViz-${VERSION}-test-${SCHEME}.deb"
+          done
+          ls -l dist/rootless dist/roothide
 
-      - name: Collect and rename packages
+      - name: Checksums
         shell: bash
         run: |
           set -euo pipefail
-          SCHEME='${{ matrix.scheme }}'
-          VERSION="$(awk '/^Version:/{print $2; exit}' control)"
-          if [ "$SCHEME" = "rootless" ]; then LABEL="rootless"; else LABEL="roothide"; fi
-          mkdir -p "dist/$SCHEME"
-          ls -l packages
-          SRC="$(find packages -maxdepth 1 -type f -name '*.deb' | head -n 1)"
-          test -n "$SRC"
-          cp "$SRC" "dist/$SCHEME/JiboTouchViz-${VERSION}-test-${LABEL}.deb"
-          shasum -a 256 "dist/$SCHEME"/*.deb > "dist/$SCHEME/SHA256SUMS"
+          cd dist
+          shasum -a 256 rootless/*.deb roothide/*.deb > SHA256SUMS
+          cat SHA256SUMS
 
-      - name: Upload ${{ matrix.scheme }} packages
+      - name: Upload all packages
         uses: actions/upload-artifact@v4
         with:
-          name: JiboTouchViz-${{ matrix.scheme }}
-          path: dist/${{ matrix.scheme }}/*
+          name: JiboTouchViz-debs
+          path: |
+            dist/rootless/*.deb
+            dist/roothide/*.deb
+            dist/SHA256SUMS
           if-no-files-found: error
