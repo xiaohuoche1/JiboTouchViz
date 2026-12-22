@@ -1,0 +1,60 @@
+# 季伯触影（JiboTouchViz）
+
+把每一次点按和滑动都画在屏幕上：手指按下时出现一个填充色 + 描边的「触点」，抬手时扩散淡出，还能叠加跟踪尾迹、笔刷轨迹、变形与自定义图片（Emoji）效果。
+
+- 包名：`com.jiboteng.touchviz`
+- 显示名 / 设置项名称：季伯触影
+- 作者 / 维护者：winaviation-tweaks—季伯腾
+- 版本：4.3.1（基于 [Touch-Viz](https://github.com/Lessica/Touch-Viz) 4.3 二次开发）
+- 适配：iOS 15.0–17.3.1，rootless（无根）与 roothide（隐根）双引擎
+
+## 这次改了什么
+
+| 项目 | 原版 Touch-Viz | 季伯触影 |
+| --- | --- | --- |
+| 包名 | com.82flex.touchvis | com.jiboteng.touchviz |
+| 偏好域 | com.82flex.touchviz | com.jiboteng.touchviz |
+| 通知名 | com.82flex.touchviz.reload-prefs | com.jiboteng.touchviz.reload-prefs |
+| 设置包 | TVZPrefs.bundle | JiboTouchVizPrefs.bundle |
+| 控制中心模块 | com.82flex.cctouchviz | com.jiboteng.cctouchviz |
+| 图片缓存目录 | /var/mobile/Library/Touch-Viz | /var/mobile/Library/JiboTouchViz |
+| 设置页 | 英文 + 少量汉化条目 | 全中文，品牌渐变头卡、分区图标、实时触摸预览 |
+| 主题色 | #EB3B5A | #FF3B6B → #7B59FF 渐变 |
+
+触摸渲染逻辑（SpringBoard 注入、LNTouchVisualizer 绘制、控制中心开关、录屏联动）与原版一致，只做了品牌与界面层改造。
+
+## 设置页
+
+- 顶部品牌卡：显示版本、启用状态与特效状态
+- 触摸预览：随填充大小、颜色、圆角、不透明度实时变化
+- 通用：启用、仅录屏显示
+- 触摸颜色 / 不透明度 / 填充大小 / 边框粗细 / 圆角半径 / 动画时长 / 抬起缩放
+- 触摸特效：跟踪、笔刷、变形、图片（Emoji / 自选图片）
+- 重置与关于
+
+## 构建
+
+出包统一走 GitHub Actions（`.github/workflows/build.yml`），矩阵编译 rootless / roothide 两个引擎，产物：
+
+```
+JiboTouchViz-4.3.1-test-rootless.deb
+JiboTouchViz-4.3.1-test-roothide.deb
+```
+
+工作流步骤：Xcode 16.4 → roothide/theos（固定 commit）→ iPhoneOS16.5 SDK → `make package FINALPACKAGE=1` → 重命名并上传 artifact + SHA256SUMS。
+
+本地如需自测（可选，需要 Xcode 16 + Theos）：
+
+```sh
+source devkit/rootless.sh
+make clean package FINALPACKAGE=1
+
+source devkit/roothide.sh
+make clean package FINALPACKAGE=1
+```
+
+## 致谢
+
+- @LeoNatan：[LNTouchVisualizer](https://github.com/LeoNatan/LNTouchVisualizer)（MIT）
+- Ivan Izyumkin：[MCEmojiPicker](https://github.com/izyumkin/MCEmojiPicker)（MIT）
+- Lessica：[Touch-Viz](https://github.com/Lessica/Touch-Viz)（MIT）
