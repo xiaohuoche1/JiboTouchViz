@@ -44,13 +44,18 @@
 }
 
 - (UIImage *)iconGlyph {
-    return [UIImage imageNamed:@"icon"
-                     inBundle:[NSBundle bundleForClass:[self class]]
-compatibleWithTraitCollection:nil];
+    UIImage *glyph = [UIImage imageNamed:@"icon"
+                                inBundle:[NSBundle bundleForClass:[self class]]
+           compatibleWithTraitCollection:nil];
+    // 控制中心会把图标当模板着色，必须用透明底剪影，否则整块底色被填成白色方块
+    if (glyph) {
+        glyph = [glyph imageWithRenderingMode:UIImageRenderingModeAlwaysTemplate];
+    }
+    return glyph;
 }
 
 - (UIColor *)selectedColor {
-    return [UIColor colorWithRed:255.0 / 255 green:88.0 / 255 blue:88.0 / 255 alpha:1.0];
+    return [UIColor colorWithRed:0.0 / 255 green:209.0 / 255 blue:255.0 / 255 alpha:1.0];
 }
 
 - (BOOL)isSelected {

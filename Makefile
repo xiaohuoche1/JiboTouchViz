@@ -1,4 +1,4 @@
-export PACKAGE_VERSION := 4.3.4
+export PACKAGE_VERSION := 4.3.5
 
 ifeq ($(THEOS_DEVICE_SIMULATOR),1)
 ARCHS := arm64 x86_64
