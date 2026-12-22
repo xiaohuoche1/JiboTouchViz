@@ -27,6 +27,7 @@ static const NSTimeInterval LNTouchConfigRippleFadeDuration = 0.2;
         self.liftScale = 2.0;
         self.borderWidth = 3.0;
         self.cornerRadius = 20.0;
+        self.shapeStyle = 0;
         self.morphDelay = 0.6;
         self.morphDuration = 0.4;
         self.fadeDuration = LNTouchConfigContactFadeDuration;

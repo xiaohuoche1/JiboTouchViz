@@ -31,6 +31,8 @@ static NSString *const kDefaultsSuiteName = @"com.jiboteng.touchviz";
         @"fillSize" : @40.0,
         @"borderWidth" : @3.0,
         @"cornerRadius" : @30.0,
+        @"touchShapeStyle" : @0,
+        @"touchShapeStyle" : @0,
         @"animationDuration" : @0.3,
         @"liftScale" : @2.0,
 

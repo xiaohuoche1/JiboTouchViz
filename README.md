@@ -5,7 +5,7 @@
 - 包名：`com.jiboteng.touchviz`
 - 显示名 / 设置项名称：季伯触影
 - 作者 / 维护者：winaviation-tweaks—季伯腾
-- 版本：4.3.3（基于 [Touch-Viz](https://github.com/Lessica/Touch-Viz) 4.3 二次开发）
+- 版本：4.3.4（基于 [Touch-Viz](https://github.com/Lessica/Touch-Viz) 4.3 二次开发）
 - 适配：iOS 15.0–17.3.1，rootless（无根）与 roothide（隐根）双引擎
 
 ## 这次改了什么
@@ -30,6 +30,20 @@
 - 本包已声明 `Conflicts: com.82flex.touchvis`，包管理器会在安装时先卸载原版；
 - dylib 加载阶段还会检测原版是否注入，命中则整体停用并打日志，避免手动强装后崩溃。
 
+## 触摸形状（4.3.4 起）
+
+设置页新增「触摸形状」分区，五选一，全部为 CoreGraphics 矢量绘制、不依赖图片资源：
+
+| 编号 | 形状 | 说明 |
+|---|---|---|
+| 0 | 圆形 | 原有圆角形状（跟随圆角半径设置） |
+| 1 | 双层环 | 外环 + 内环，环带用填充色，双圈描边 |
+| 2 | 手型 | 五指手轮廓，指节分明 |
+| 3 | 五角星 | 十点星形路径 |
+| 4 | 吉祥物 | 圆脸 + 挖空双眼 + 微笑 + 双触须发光小球 |
+
+跟踪涟漪（笔刷/跟踪特效的拖尾）固定为圆环，避免异形拖影。
+
 ## 视觉主题（4.3.3 起）
 
 主题整体换为「极光青」：主色电光青 `#00D1FF`、渐变收尾荧光翠 `#17E6A8`、点缀暖金沙 `#FFC15C`，设置页顶部品牌卡改为深墨玻璃底 + 双极光光晕 + 青蓝描边，开关与图标统一走主色；默认触摸配色也随之改为青蓝。应用图标、控制中心图标与图片特效示例图全部重绘为同一套青翠视觉。
@@ -48,8 +62,8 @@
 出包统一走 GitHub Actions（`.github/workflows/build.yml`），矩阵编译 rootless / roothide 两个引擎，产物：
 
 ```
-JiboTouchViz-4.3.3-test-rootless.deb
-JiboTouchViz-4.3.3-test-roothide.deb
+JiboTouchViz-4.3.4-test-rootless.deb
+JiboTouchViz-4.3.4-test-roothide.deb
 ```
 
 工作流步骤：Xcode 16.4 → roothide/theos（固定 commit）→ iPhoneOS16.5 SDK → `make package FINALPACKAGE=1` → 重命名并上传 artifact + SHA256SUMS。

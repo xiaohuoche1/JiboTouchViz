@@ -1,6 +1,6 @@
 Package: com.jiboteng.touchviz
 Name: 季伯触影
-Version: 4.3.3
+Version: 4.3.4
 Architecture: iphoneos-arm
 Description: 把每一次点按和滑动都画在屏幕上，支持跟踪、笔刷、变形与自定义图片四种触摸特效
 Maintainer: winaviation-tweaks—季伯腾

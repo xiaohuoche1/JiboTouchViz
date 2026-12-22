@@ -18,6 +18,7 @@ __attribute__((visibility("hidden")))
 @property(nonatomic, assign) CGFloat liftScale;
 @property(nonatomic, assign) CGFloat borderWidth;
 @property(nonatomic, assign) CGFloat cornerRadius;
+@property(nonatomic, assign) NSInteger shapeStyle;
 @property(nonatomic, assign) NSTimeInterval fadeDuration;
 
 @property(nonatomic, assign) NSTimeInterval morphDelay;

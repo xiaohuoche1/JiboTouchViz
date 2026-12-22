@@ -260,6 +260,14 @@ static void ReloadPrefs(void) {
     _gTouchConfig.cornerRadius = cornerRadius;
     _gRippleConfig.cornerRadius = cornerRadius;
 
+    NSInteger shapeStyle = [[TVZUserDefaults standardUserDefaults] integerForKey:@"touchShapeStyle"];
+    if (shapeStyle < 0 || shapeStyle > 4) {
+        shapeStyle = 0;
+    }
+    _gTouchConfig.shapeStyle = shapeStyle;
+    // 跟踪涟漪始终用圆形环，避免轨迹特效出现异形拖影
+    _gRippleConfig.shapeStyle = 0;
+
     CGFloat liftScale = [[TVZUserDefaults standardUserDefaults] doubleForKey:@"liftScale"];
     _gTouchConfig.liftScale = liftScale;
     _gRippleConfig.liftScale = liftScale;

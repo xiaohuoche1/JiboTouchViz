@@ -67,6 +67,9 @@ struct TVZRootView: View {
     let maximumBorderWidth: Double = 10.0
     let borderWidthStep: Double = 0.1
 
+    @AppStorage("touchShapeStyle", store: TVZUserDefaults.standard)
+    var touchShapeStyle: Int = 0
+
     @AppStorage("cornerRadius", store: TVZUserDefaults.standard)
     var cornerRadius: Double = 30.0
     let minimumCornerRadius: Double = 0.0
@@ -244,6 +247,56 @@ struct TVZRootView: View {
         }
     }
 
+    // MARK: - 触摸形状
+
+    private func shapeChip(_ style: Int, _ title: String, _ symbol: String) -> some View {
+        let selected = touchShapeStyle == style
+        return Button {
+            touchShapeStyle = style
+            UISelectionFeedbackGenerator().selectionChanged()
+        } label: {
+            VStack(spacing: 6) {
+                Image(systemName: symbol)
+                    .font(.system(size: 17, weight: .semibold))
+                Text(title)
+                    .font(.system(size: 11, weight: .medium))
+            }
+            .frame(width: 66, height: 62)
+            .foregroundColor(selected ? TVZBrand.ink : .primary)
+            .background(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .fill(selected ? AnyShapeStyle(TVZBrand.gradient) : AnyShapeStyle(TVZBrand.aqua.opacity(0.10)))
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(TVZBrand.aqua.opacity(selected ? 0.0 : 0.28), lineWidth: 1)
+            )
+        }
+        .buttonStyle(.plain)
+    }
+
+    var shapeSection: some View {
+        Section {
+            ScrollView(.horizontal, showsIndicators: false) {
+                HStack(spacing: 10) {
+                    shapeChip(0, "圆形", "circle.fill")
+                    shapeChip(1, "双层环", "circle.dashed")
+                    shapeChip(2, "手型", "hand.tap.fill")
+                    shapeChip(3, "五角星", "star.fill")
+                    shapeChip(4, "吉祥物", "face.smiling.fill")
+                }
+                .padding(.vertical, 2)
+            }
+            .listRowInsets(EdgeInsets(top: 6, leading: 16, bottom: 6, trailing: 16))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+        } header: {
+            TVZSectionHeader("触摸形状", systemImage: "square.on.circle")
+        } footer: {
+            Text("决定每次点按和滑动画出来的样子；跟踪涟漪始终保持圆环。")
+        }
+    }
+
     // MARK: - 触摸预览
 
     var previewSection: some View {
@@ -255,7 +308,8 @@ struct TVZRootView: View {
                 borderWidth: borderWidth,
                 cornerRadius: cornerRadius,
                 overallOpacity: alpha,
-                fillImage: (useImageEffect && hasFillImage) ? fillImage : nil
+                fillImage: (useImageEffect && hasFillImage) ? fillImage : nil,
+                shapeStyle: touchShapeStyle
             )
             .frame(height: 132)
             .background(
@@ -630,6 +684,7 @@ struct TVZRootView: View {
     var mainBody: some View {
         Form {
             header
+            shapeSection
             previewSection
             generalSection
             colorsSection
