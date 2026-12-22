@@ -143,7 +143,7 @@ struct TVZTouchDotPreview: View {
             }
 
             if lw > 0 {
-                shape.stroke(borderColor, style: StrokeStyle(lineWidth: lw, lineJoin: .round, lineCap: .round))
+                shape.stroke(borderColor, style: StrokeStyle(lineWidth: lw, lineCap: .round, lineJoin: .round))
                     .frame(width: dotSize, height: dotSize)
             }
         }
